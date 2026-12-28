@@ -20,6 +20,8 @@ function json(res, code, body) {
 }
 
 async function body(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string" && req.body) { try { return JSON.parse(req.body); } catch { return {}; } }
   let s = "";
   for await (const c of req) s += c;
   return s ? JSON.parse(s) : {};
@@ -57,44 +59,56 @@ function localChat(text) {
   const t = text.toLowerCase();
   const trace = [];
   const run = (name, args) => { trace.push(name); return callTool(name, args); };
-
   if (/(price|pricing|cost|charge|budget|how much)/.test(t)) {
     const { pricing } = run("get_pricing");
-    return { trace, reply: "Here are the starting ranges:\n" + pricing.map(p => `• ${p.tier} ${p.price}. ${p.detail}`).join("\n") + "\n\nWant me to check demo call slots so we can scope your project?" };
+    return { reply: `Simple projects start at $${pricing.simple.from}. Most launches land $${pricing.standard.from}-$${pricing.standard.to} depending on pages and integrations. Enterprise work is quoted per scope. Want a fixed quote? Tell me what you're building.`, trace };
   }
-  if (/(service|offer|do you do|build|design|website|dashboard|chat|automation|appointment)/.test(t)) {
+  if (/(timeline|how long|when|deliver|deadline|weeks)/.test(t)) {
+    const { timelines } = run("get_timelines");
+    return { reply: `Typical timelines: simple landing pages ${timelines.simple}; standard sites ${timelines.standard}; larger builds ${timelines.enterprise}. These are honest ranges, not sales padding.`, trace };
+  }
+  if (/(portfolio|work|examples|projects|case)/.test(t)) {
+    const { projects } = run("get_portfolio");
+    const lines = projects.map(p => `- ${p.name} (${p.type}): ${p.result}`).join("\n");
+    return { reply: `Recent work:\n${lines}`, trace };
+  }
+  if (/(contact|email|call|book|talk|phone|reach)/.test(t)) {
+    const c = run("get_contact_info");
+    return { reply: `You can reach ${c.name} at ${c.email}${c.bookingUrl ? `, or book a call: ${c.bookingUrl}` : ""}.`, trace };
+  }
+  if (/(service|offer|do you do|what.*do|help with)/.test(t)) {
     const { services } = run("get_services");
-    return { trace, reply: "This is what we build:\n" + services.map(s => `• ${s.name}. ${s.detail}`).join("\n") + "\n\nWhich one fits what you have in mind?" };
+    const lines = services.map(s => `- ${s.name}: ${s.description}`).join("\n");
+    return { reply: `Here's what ${SITE_DATA.name} offers:\n${lines}\n\nAsk about pricing or timelines any time.`, trace };
   }
-  if (/(process|how.*work|timeline|steps)/.test(t)) {
-    return { trace, reply: "The process is simple:\n" + SITE_DATA.process.map((s, i) => `${i + 1}. ${s}`).join("\n") };
+  if (/(hi|hello|hey|salam|assalam)/.test(t)) {
+    return { reply: `Hi there. I'm the assistant on the ${SITE_DATA.name} site. Ask me about services, pricing, timelines, or past work.`, trace };
   }
-  if (/(book|demo|call|slot|schedule|meeting)/.test(t)) {
-    const { slots } = run("check_demo_slots");
-    return { trace, reply: "Here are the next demo slots (mock calendar in this demo). Pick one below:", slots };
-  }
-  return { trace, reply: "I can answer questions about services and pricing, explain the process, or book a 15 minute demo call. Try one of the suggestions below." };
+  run("get_services");
+  return { reply: `Good question. I can help with services, pricing, timelines, portfolio, or contact details for ${SITE_DATA.name}. Try asking about any of those.`, trace };
 }
 
-createServer(async (req, res) => {
-  try {
-    if (req.method === "POST" && req.url === "/api/mcp") {
-      const out = handleMcp(await body(req));
-      return out ? json(res, 200, out) : (res.writeHead(202), res.end());
-    }
-    if (req.method === "POST" && req.url === "/api/chat") {
-      const { message } = await body(req);
-      return json(res, 200, localChat(String(message || "")));
-    }
-    if (req.method === "POST" && req.url === "/api/book") {
-      const args = await body(req);
-      return json(res, 200, { trace: ["book_demo"], result: callTool("book_demo", args) });
-    }
-    const path = req.url === "/" ? "/index.html" : req.url.split("?")[0];
-    const file = await readFile(join(root, path));
-    res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
-    res.end(file);
-  } catch {
-    json(res, 404, { error: "not found" });
+async function handler(req, res) {
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/api/mcp" && req.method === "POST") {
+    const out = handleMcp(await body(req));
+    return out ? json(res, 200, out) : res.end();
   }
-}).listen(PORT, () => console.log(`Demo running at http://localhost:${PORT}`));
+  if (url.pathname === "/api/chat" && req.method === "POST") {
+    const { message = "" } = await body(req);
+    return json(res, 200, localChat(message));
+  }
+  const path = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+  try {
+    const data = await readFile(join(root, path));
+    res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
+    res.end(data);
+  } catch {
+    res.writeHead(404); res.end("Not found");
+  }
+}
+
+if (!process.env.VERCEL) {
+  createServer(handler).listen(PORT, () => console.log(`Uplinz demo on http://localhost:${PORT}`));
+}
+export default handler;
