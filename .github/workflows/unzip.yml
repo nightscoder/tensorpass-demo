@@ -1,9 +1,7 @@
 name: Unzip demo
 on:
   push:
-    paths:
-      - tensorpass-demo.zip
-      - .github/workflows/unzip.yml
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
