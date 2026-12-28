@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uplinz. Websites that turn visitors into booked calls.</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">Uplinz<span>.</span></div>
+  <nav><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#chat">Book a demo</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">UI/UX · Websites · AI chat agents</p>
+    <h1>Websites that turn visitors into booked calls.</h1>
+    <p class="sub">Conversion-focused design and AI chat agents that answer questions and book meetings, built by Jareer Ahmed and the Uplinz team.</p>
+    <a class="cta" href="#chat">Ask the chat, book a demo</a>
+    <p class="note">Demo page built with AI Connect in mind. Calendar is mock, clearly labelled. No client results are claimed here.</p>
+  </section>
+
+  <section id="services" class="grid">
+    <article><h3>UI/UX design</h3><p>SaaS dashboards, admin panels and product interfaces in Figma.</p></article>
+    <article><h3>Websites</h3><p>Landing pages and full sites in Webflow, Framer or WordPress.</p></article>
+    <article><h3>AI chat agents</h3><p>Website chat and DM appointment setters that qualify leads and book calls.</p></article>
+  </section>
+
+  <section id="pricing" class="pricing">
+    <h2>Simple starting ranges</h2>
+    <div class="grid">
+      <article><h3>Entry</h3><p class="price">from $300</p><p>One landing page in Figma, or 3 dashboard screens.</p></article>
+      <article class="featured"><h3>Core</h3><p class="price">from $500</p><p>Landing page design plus Webflow or Framer build.</p></article>
+      <article><h3>Full</h3><p class="price">$800+</p><p>Full website or dashboard flow, or ongoing agency support.</p></article>
+    </div>
+  </section>
+
+  <section id="chat" class="chat-wrap">
+    <div class="chat-head">
+      <div>
+        <h2>Chat with the site</h2>
+        <p id="mode-badge" class="badge">Local demo mode</p>
+      </div>
+      <p class="chat-sub">Answers come from site data through MCP tools: <code>get_services</code>, <code>get_pricing</code>, <code>check_demo_slots</code>, <code>book_demo</code>.</p>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+    <div class="chips">
+      <button data-q="What services do you offer?">Services</button>
+      <button data-q="How much does it cost?">Pricing</button>
+      <button data-q="How does the process work?">Process</button>
+      <button data-q="Book a demo call">Book a demo</button>
+    </div>
+    <form id="chat-form">
+      <input id="chat-input" placeholder="Ask about services, pricing, or booking…" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+    <p class="trace" id="trace"></p>
+  </section>
+</main>
+
+<footer>Uplinz · Jareer Ahmed, Co-Founder &amp; Developer · Demo only, mock calendar</footer>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

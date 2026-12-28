@@ -1,0 +1,1 @@
+{"description":"Agency demo-booking chat: MCP tools for services, pricing and demo booking, ready for AI Connect.","name":"uplinz-aiconnect-demo","private":true,"scripts":{"start":"node server.mjs","test":"node test.mjs"},"type":"module","version":"0.1.0"}
