@@ -1,0 +1,27 @@
+name: Unzip demo
+on:
+  push:
+    paths:
+      - tensorpass-demo.zip
+      - .github/workflows/unzip.yml
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to repo root
+        run: |
+          mkdir -p extracted
+          unzip -o tensorpass-demo.zip -d extracted
+          find extracted -type f | sort
+          if [ -f extracted/tensorpass-demo/package.json ]; then cp -a extracted/tensorpass-demo/. .; elif [ -f extracted/package.json ]; then cp -a extracted/. .; else echo "package.json not found at expected locations"; find extracted -name package.json; exit 1; fi
+          rm -rf extracted
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit"; else git commit -m "Extract demo files from zip" && git push; fi
