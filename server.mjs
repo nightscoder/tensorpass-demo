@@ -90,12 +90,13 @@ function localChat(text) {
 
 async function handler(req, res) {
   const url = new URL(req.url, "http://localhost");
-  if (url.pathname === "/api/mcp" && req.method === "POST") {
-    const out = handleMcp(await body(req));
-    return out ? json(res, 200, out) : res.end();
-  }
-  if (url.pathname === "/api/chat" && req.method === "POST") {
-    const { message = "" } = await body(req);
+  if (req.method === "POST") {
+    const data = await body(req);
+    if (data && data.method) {
+      const out = handleMcp(data);
+      return out ? json(res, 200, out) : res.end();
+    }
+    const { message = "" } = data || {};
     return json(res, 200, localChat(message));
   }
   const path = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
