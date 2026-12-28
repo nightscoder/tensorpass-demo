@@ -60,25 +60,25 @@ function localChat(text) {
   const trace = [];
   const run = (name, args) => { trace.push(name); return callTool(name, args); };
   if (/(price|pricing|cost|charge|budget|how much)/.test(t)) {
-    const { pricing } = run("get_pricing");
-    return { reply: `Simple projects start at $${pricing.simple.from}. Most launches land $${pricing.standard.from}-$${pricing.standard.to} depending on pages and integrations. Enterprise work is quoted per scope. Want a fixed quote? Tell me what you're building.`, trace };
+    const pricing = run("get_pricing").pricing || [];
+    const lines = pricing.map(p => `- ${p.tier}: ${p.price} (${p.detail})`).join("\n");
+    return { reply: `Here are the starting ranges:\n${lines}\n\nWant a fixed quote? Tell me what you're building.`, trace };
   }
   if (/(timeline|how long|when|deliver|deadline|weeks)/.test(t)) {
-    const { timelines } = run("get_timelines");
-    return { reply: `Typical timelines: simple landing pages ${timelines.simple}; standard sites ${timelines.standard}; larger builds ${timelines.enterprise}. These are honest ranges, not sales padding.`, trace };
+    const steps = (SITE_DATA.process || []).map((s, i) => `${i + 1}. ${s}`).join("\n");
+    return { reply: `Timelines depend on scope. The usual flow is:\n${steps}\n\nShare your project details and you'll get a realistic timeline with the quote.`, trace };
   }
   if (/(portfolio|work|examples|projects|case)/.test(t)) {
     const { projects } = run("get_portfolio");
-    const lines = projects.map(p => `- ${p.name} (${p.type}): ${p.result}`).join("\n");
+    const lines = (projects || []).map(p => `- ${p.name}: ${p.detail}`).join("\n");
     return { reply: `Recent work:\n${lines}`, trace };
   }
   if (/(contact|email|call|book|talk|phone|reach)/.test(t)) {
-    const c = run("get_contact_info");
-    return { reply: `You can reach ${c.name} at ${c.email}${c.bookingUrl ? `, or book a call: ${c.bookingUrl}` : ""}.`, trace };
+    return { reply: `This demo site is run by ${SITE_DATA.owner}. Use the "Book a demo" button on the page to pick a demo slot, or ask me about services and pricing here.`, trace };
   }
   if (/(service|offer|do you do|what.*do|help with)/.test(t)) {
     const { services } = run("get_services");
-    const lines = services.map(s => `- ${s.name}: ${s.description}`).join("\n");
+    const lines = (services || []).map(s => `- ${s.name}: ${s.detail}`).join("\n");
     return { reply: `Here's what ${SITE_DATA.name} offers:\n${lines}\n\nAsk about pricing or timelines any time.`, trace };
   }
   if (/(hi|hello|hey|salam|assalam)/.test(t)) {
